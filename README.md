@@ -59,10 +59,10 @@ python -m pip install numpy pillow
 python main.py
 ```
 
-## 📈 Development Progress
+## Development Progress
 
 - [x] Stage 1 – Creating the animation canvas.
-- [ ] Stage 2 – Creating text particles.
+- [x] Stage 2 – Creating text particles.
 - [ ] Stage 3 – Implementing 3D perspective.
 - [ ] Stage 4 – Lighting and glow effects.
 - [ ] Stage 5 – Sunflower geometry.
@@ -73,6 +73,6 @@ python main.py
 - [ ] Stage 10 – Animation timeline.
 - [ ] Stage 11 – Final rendering and MP4 export.
 
-## 🎯 Learning Objective
+## Learning Objective
 
 I am making this project in order to learn and understand Python, NumPy, Pillow, coordinate systems, mathematical geometry, particle systems and animation techniques through practical implementation.
