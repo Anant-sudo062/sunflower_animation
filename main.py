@@ -246,3 +246,60 @@ def draw_scrolling_code(draw, frame_number):
         if 690 <= y <= 950:
             draw.text((35 + (i % 3) * 9, y), line, fill=(74, 105, 76), font=FONT_MEDIUM)
 
+timings = [
+    (0.8, 3.6),
+    (2.0, 5.0),
+    (4.0, 8.0),
+    (5.0, 8.5),
+    (6.0, 9.0),
+    (7.0, 10.0),
+    (9.0, 11.0),
+    (10.0, 12.0),
+]
+
+print("Rendering sunflower bouquet...")
+print("This may take a few minutes. Please keep the terminal open.")
+
+writer = imageio.get_writer(
+    OUTPUT_FILE,
+    fps=FPS,
+    codec="libx264",
+    quality=8,
+    macro_block_size=16
+)
+
+try:
+    for frame_number in range(TOTAL_FRAMES):
+        frame = Image.new("RGB", (Width, Height), (0, 0, 0))
+        draw = ImageDraw.Draw(frame)
+
+        draw_background_words(draw, frame_number)
+
+        for group, timing in zip(groups, timings):
+            progress = group_progress(frame_number, timing[0], timing[1])
+            draw_particles(draw, group, progress, frame_number)
+
+        #butterfly moves around bouquet
+        seconds = frame_number / FPS
+        butterfly_x = 270 + 175 * math.sin(seconds * 0.75)
+        butterfly_y = 270 + 115 * math.cos(seconds * 0.9)
+        if seconds > 1.0:
+            draw_butterfly(draw, int(butterfly_x), int(butterfly_y), seconds * 12)
+
+        for i in range(45):
+            px = (i * 83 + frame_number * (0.35 + (i % 3) * 0.1)) % Width
+            py = (i * 47 + frame_number * 0.22) % 630
+            draw.point((int(px), int(py)), fill=(116, 83, 38))
+
+        draw_scrolling_code(draw, frame_number)
+
+        frame = frame.resize((1080, 1920), Image.Resampling.LANCZOS)
+        writer.append_data(np.asarray(frame))
+
+        if (frame_number + 1) % 30 == 0:
+            print(f"Rendered {frame_number + 1}/{TOTAL_FRAMES} frames")
+
+finally:
+    writer.close()
+
+print(f"Finished! Video saved as: {OUTPUT_FILE}")
