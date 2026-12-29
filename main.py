@@ -158,3 +158,19 @@ for fx, fy in filler_centres:
 groups.append(make_group(filler_points, (238, 232, 215), "PETAL", 6))
 
 #wrapper
+wrap_points = []
+for _ in range(650):
+    t = np.random.uniform(0, 1)
+    side = np.random.uniform(-1, 1)
+    y = 505 + t * 230
+    half_width = 42 + 105 * t
+    x = 270 + side * half_width
+    wrap_points.append((x, y))
+groups.append(make_group(wrap_points, (166, 111, 65), "PAPERWRAP", 7))
+
+fold_points = []
+fold_points.extend(line_points(228, 520, 175, 720, 85, 1.2))
+fold_points.extend(line_points(312, 520, 365, 720, 85, 1.2))
+groups.append(make_group(fold_points, (205, 153, 98), "KRAFT", 7))
+
+#ribbon
