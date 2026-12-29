@@ -1,183 +1,96 @@
-#import modules
-import numpy as np
 import math
+import random
+import numpy as np
+import imageio.v2 as imageio
 from PIL import Image, ImageDraw, ImageFont
 
-#setting canvas dimension
-WIDTH = 1080
-HEIGHT = 1920
+#Flower ASCII Bouquet
 
-#canvas creation
-canvas = Image.new(
-    "RGB",
-    (WIDTH, HEIGHT),
-    (0, 0, 0)
-)
+Width = 540
+Height = 960
+FPS = 30
+DURATION = 15
+TOTAL_FRAMES = FPS * DURATION
+OUTPUT_FILE = "sunflower_bouquet.mp4"
 
-#Display and save
-canvas.show()
-canvas.save("stage1_canvas.png")
+random.seed(12)
+np.random.seed(12)
 
-print("Canvas created successfully!")
-print("Dimensions:", canvas.size)
+#fonts
+FONT_PATH = "ARIAL.TTF"
+MESTIKA_PATH = "Mestika.otf"
 
-#object creation
-draw = ImageDraw.Draw(canvas)
+FONT_SMALL = ImageFont.truetype(FONT_PATH, 7)
+FONT_MEDIUM = ImageFont.truetype(FONT_PATH, 9)
+FONT_LARGE = ImageFont.truetype(FONT_PATH, 12)
 
-#characters
-characters = ["G", "O", "L", "D", "B", "L", "O", "O", "M"]
+FONT_DECORATIVE = ImageFont.truetype(MESTIKA_PATH, 22)
 
-#generate random particles
-for character in characters:
+def smoothstep(value):
+    value = max(0.0, min(1.0, value))
+    return value * value * (3 - 2 * value)
 
-    x = np.random.randint(0, WIDTH)
-    y = np.random.randint(0, HEIGHT)
+def make_group(points, color, characters, size=7, start_spread=True):
+    """Create a typography-particle group with target and random start positions."""
+    points = np.asarray(points, dtype=float)
+    if len(points) == 0:
+        return None
 
-    draw.text(
-        (x, y),
-        character,
-        fill=(255, 190, 60)
-    )
+    starts = np.column_stack((
+        np.random.uniform(0, Width, len(points)),
+        np.random.uniform(0, Height, len(points))
+    )) if start_spread else points.copy()
 
-# Display and save
-canvas.show()
-canvas.save("stage2_particles.png")
+    return {
+        "target": points,
+        "start": starts,
+        "color": color,
+        "chars": characters,
+        "font": ImageFont.truetype(FONT_PATH, size),
+        "count": len(points)
+    }
 
-print("Random text particles generated!")
+def line_points(x1, y1, x2, y2, count, jitter=1.5):
+    t = np.linspace(0, 1, count)
+    x = x1 + (x2 - x1) * t + np.random.normal(0, jitter, count)
+    y = y1 + (y2 - y1) * t + np.random.normal(0, jitter, count)
+    return np.column_stack((x,y))
 
+def leaf_points(x0, y0, length, angle_deg, count=110, width=19, bend=15):
+    """Filled, pointed leaf built from particles."""
+    angle = math.radians(angle_deg)
+    t = np.random.uniform(0, 1, count)
+    side = np. random.uniform(0, 1, count)
+    half_width = width * np.sin(np.pi * t)
+    across = side * half_width
 
-#particle arrays
-x_positions = np.random.randint(0, WIDTH, 500)
-y_positions = np.random.randint(0, HEIGHT, 500)
+    #leaf curve
+    curve = bend * (t ** 2)
+    along_x = length * t
+    along_y = curve
 
-print("X Positions:", x_positions)
-print("Y Positions:", y_positions)
-print("Total particles:", len(x_positions))
+    x = x0 + along_x * math.cos(angle) - along_y * math.sin(angle)
+    y = y0 + along_x * math.sin(angle) - along_y * math.cos(angle)
 
-#new canvas
-canvas = Image.new(
-    "RGB",
-    (WIDTH, HEIGHT),
-    (0, 0, 0)
-)
+    x += -across * math.sin(angle)
+    y += across * math.cos(angle)
+    return np.column_stack((x, y))
 
-draw = ImageDraw.Draw(canvas)
+def flower_points(cx, cy, radius, petal_count=15, points_per_petal=42):
+    points = []
+    for p in range(petal_count):
+        angle = 2 * math.pi * p / petal_count
+        for _ in range(points_per_petal):
+            t = np.random.uniform(0, 1)
+            side = np.random.uniform(-1, 1)
+            petal_length = radius * np.random.uniform(0.72, 1.0)
+            petal_width = radius * 0.22 * math.sin(math.pi *t)
+            along = radius * 0.38 + petal_length * t
+            across = side * petal_width
+            x = cx + along * math.cos(angle) - across * math.sin(angle)
+            y = cy + along * math.sin(angle) + across * math.cos(angle)
+            points.append((x, y))
+    return points
 
-#generate circle
-characters = "GOLDEN SUNFLOWER"
-center_x = WIDTH // 2
-center_y = HEIGHT // 2
-radius = 250
-
-#angle generation
-angles = np.linspace(
-    0,
-    2 * math.pi,
-    len(characters),
-    endpoint=False
-)
-
-for i, angle in enumerate(angles):
-
-    x = center_x + radius * math.cos(angle)
-    y = center_y + radius * math.sin(angle)
-
-    draw.text(
-        (int(x), int(y)),
-        characters[i],
-        fill=(255, 190, 60)
-    )
-
-# Display and save
-canvas.show()
-canvas.save("stage3_circle.png")
-
-print("Circular particle arrangement created!")
-
-#Flower Creation
-canvas = Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))
-draw = ImageDraw.Draw(canvas)
-
-#PARTICLE MOVEMENT
-
-PREVIEW_WIDTH = WIDTH // 2
-PREVIEW_HEIGHT = HEIGHT // 2
-
-#Number of particles
-particle_count = 100
-
-start_x = np.random.randint(
-    0, PREVIEW_WIDTH, particle_count
-)
-
-start_y = np.random.randint(
-    0, PREVIEW_HEIGHT, particle_count
-)
-
-target_x = np.full(
-    particle_count, PREVIEW_WIDTH // 2
-)
-
-target_y = np.linspace(
-    PREVIEW_HEIGHT // 2 - 120,
-    PREVIEW_HEIGHT // 2 + 120,
-    particle_count
-)
-
-#characters
-characters = "GOLDENBLOOM"
-
-#font
-font = ImageFont.truetype(
-    "C:/Windows/Fonts/arial.ttf", 12
-)
-
-#Animate frames
-frames = []
-frame_count = 30
-
-for frame_number in range(frame_count):
-
-    #new frame
-    frame = Image.new(
-        "RGB",
-        (PREVIEW_WIDTH, PREVIEW_HEIGHT),
-        (0, 0, 0)
-    )
-
-    draw = ImageDraw.Draw(frame)
-
-    t = frame_number / (frame_count - 1)
-    progress = t * t * (3 - 2 * t)
-
-    current_x = start_x + progress * (target_x - start_x)
-    current_y = start_y + progress * (target_y - start_y)
-
-    #particles
-    for i in range(particle_count):
-
-        character = characters[i % len(characters)]
-
-        draw.text(
-            (int(current_x[i]), int(current_y[i])),
-            character,
-            fill=(100, 220, 100),
-            font=font,
-            anchor="mm"
-        )
-
-    frames.append(frame)
-
-#animated frame
-frames[0].save(
-    "stage4_particle_formation.gif",
-    save_all=True,
-    append_images=frames[1:],
-    duration=60,
-    loop=0
-)
-
-print("Stage 4: Particle formation animation created!")
-
-import os
-os.startfile("stage4_particle_formation.gif")
+def disk_points(cx, cy, radius, count):
+    angle = np.random.uniform(0, 2 * math.pi, count)
