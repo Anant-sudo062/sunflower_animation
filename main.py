@@ -31,7 +31,7 @@ def smoothstep(value):
     return value * value * (3 - 2 * value)
 
 def make_group(points, color, characters, size=7, start_spread=True):
-    """Create a typography-particle group with target and random start positions."""
+    
     points = np.asarray(points, dtype=float)
     if len(points) == 0:
         return None
@@ -57,7 +57,7 @@ def line_points(x1, y1, x2, y2, count, jitter=1.5):
     return np.column_stack((x,y))
 
 def leaf_points(x0, y0, length, angle_deg, count=110, width=19, bend=15):
-    """Filled, pointed leaf built from particles."""
+    
     angle = math.radians(angle_deg)
     t = np.random.uniform(0, 1, count)
     side = np. random.uniform(0, 1, count)
@@ -94,3 +94,36 @@ def flower_points(cx, cy, radius, petal_count=15, points_per_petal=42):
 
 def disk_points(cx, cy, radius, count):
     angle = np.random.uniform(0, 2 * math.pi, count)
+    r = radius * np.sqrt(np.random.uniform(0, 1, count))
+    return np.column_stack((cx + r * np.cos(angle), cy + r * np.sin(angle)))
+
+groups = []
+#stem
+stem_specs = [
+    (245, 425, 250, 625),
+    (265, 420, 260, 630),
+    (285, 430, 275, 625),
+    (225, 440, 245, 620),
+    (305, 445, 280, 620),
+    (205, 445, 235, 615),
+    (325, 455, 290, 615),
+]
+stem_points = []
+for x1, y1, x2, y2 in stem_specs:
+    stem_points.extend(line_points(x1, y1, x2, y2, 65, 2.0))
+groups.append(make_group(stem_points, (91, 166, 82), "STEMGREEN", 7))
+
+leaf_specs = [
+    (245, 515, 105, 205, 130, 20, -13),
+    (260, 545, 115, -18, 135, 21, 17),
+    (238, 565, 85, 195, 105, 17, -12),
+    (278, 575, 95, -5, 110, 18, 12),
+    (225, 590, 75, 210, 95, 16, -9),
+    (290, 595, 75, -20, 95, 16, 10),
+]
+leaf_all = []
+for spec in leaf_specs:
+    leaf_all.extend(leaf_points(*spec))
+groups.append(make_group(leaf_all, (91, 184, 91), "LEAFGREEN", 7))
+
+#sunflower

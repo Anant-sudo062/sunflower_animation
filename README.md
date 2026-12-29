@@ -2,8 +2,6 @@
 
 A Python-based *Sunflower Bouquet* animation project where i tried to create a 3D-looking sunflower bouquet made entirely from tiny letters and words.
 
-The animation is being developed using mathematical calculations, particle systems, perspective projection and image processing.
-
 ## Project Goals
 
 - Create golden sunflowers.
