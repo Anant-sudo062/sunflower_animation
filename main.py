@@ -174,3 +174,14 @@ fold_points.extend(line_points(312, 520, 365, 720, 85, 1.2))
 groups.append(make_group(fold_points, (205, 153, 98), "KRAFT", 7))
 
 #ribbon
+bow_points = []
+for sign in (-1, 1):
+    t = np.linspace(0, 2 * math.pi, 130)
+    x = 270 + sign * (25 + 24 * np.sin(t))
+    y = 645 + 17 * np.sin(t) * np.cos(t)
+    bow_points.extend(np.column_stack((x, y)))
+bow_points.extend(line_points(270, 645, 238, 735, 100, 1.5))
+bow_points.extend(line_points(270, 645, 305, 735, 100, 1.5))
+groups.append(make_group(bow_points, (190, 124, 48), "GOLD RIBBON", 8))
+
+#animation
