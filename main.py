@@ -140,49 +140,129 @@ flower_centres = [
 petals = []
 centres = []
 for cx, cy, radius in flower_centres:
-    petals.extend(flower_points(cx, cy, radius, 16, 30))
-    centres.extend(disk_points(cx, cy, radius * 0.39, 100))
+    petals.extend(flower_points(cx, cy, radius, 16, 55))
+    centres.extend(disk_points(cx, cy, radius * 0.39, 220))
 groups.append(make_group(petals, (225, 190, 43), "GOLDENBLOOM", 7))
 groups.append(make_group(centres, (105, 54, 29), "SUNFLOWER", 7))
 
 #filler flowers
 filler_points = []
-filler_centres = [(165, 180), (345, 165), (95, 390), (405, 420), (270, 145), (160, 430)]
+filler_centres = [
+    #between sunflower
+    (165, 285),
+    (245, 275),
+    (330, 255),
+    (400, 305),
+    (265, 350),
+    (150, 390),
+    (365, 390),
+
+    #around sunflower
+    (105, 245),
+    (165, 205),
+    (245, 175),
+    (330, 175),
+    (405, 225),
+    (455, 300),
+    (420, 385),
+    (315, 425),
+    (175, 425),
+    (90, 340),
+]
 for fx, fy in filler_centres:
-    for petal in range(5):
-        a = 2 * math.pi * petal / 5
-        for _ in range(13):
-            r = np.random.uniform(5, 16)
-            spread = np.random.uniform(-2.5, 2.5)
-            filler_points.append((fx + r * math.cos(a) + spread, fy + r * math.sin(a) + spread))
-groups.append(make_group(filler_points, (238, 232, 215), "PETAL", 6))
+    for petal in range(6):
+        angle = 2 * math.pi * petal / 6
+        px = fx + 9 * math.cos(angle)
+        py = fy + 9 * math.sin(angle)
+
+        petal_points = disk_points(px, py, 3.5, 12)
+        filler_points.extend(petal_points)
+    filler_points.extend(disk_points(fx, fy, 3, 12))
+
+groups.append(make_group(filler_points, (245, 240, 220), "PETAL", 7))
+
 
 #wrapper
 wrap_points = []
-for _ in range(650):
+
+for _ in range(4500):
     t = np.random.uniform(0, 1)
     side = np.random.uniform(-1, 1)
-    y = 505 + t * 230
-    half_width = 42 + 105 * t
-    x = 270 + side * half_width
+
+    y = 435 + t * 280
+    half_width = 145 - 95 * t
+    x = 270 + side * half_width + 12 * t
     wrap_points.append((x, y))
-groups.append(make_group(wrap_points, (166, 111, 65), "PAPERWRAP", 7))
+
+wrapper_group = make_group(
+    wrap_points,
+    (222, 177, 125),
+    "PAPERKRAFT",
+    8
+)
+wrapper_group["start"] = (
+    wrapper_group["target"]
+    + np.random.normal(
+        0, 5,
+        wrapper_group["target"].shape
+    )
+)
+groups.append(wrapper_group)
 
 fold_points = []
-fold_points.extend(line_points(228, 520, 175, 720, 85, 1.2))
-fold_points.extend(line_points(312, 520, 365, 720, 85, 1.2))
-groups.append(make_group(fold_points, (205, 153, 98), "KRAFT", 7))
+fold_points.extend(line_points(165, 445, 210, 665, 100, 1.5))
+fold_points.extend(line_points(375, 445, 330, 665, 100, 1.5))
+fold_points.extend(line_points(270, 465, 270, 700, 100, 1.5))
 
+groups.append(make_group(fold_points, (225, 174, 119), "KRAFT", 8))
 #ribbon
 bow_points = []
-for sign in (-1, 1):
-    t = np.linspace(0, 2 * math.pi, 130)
-    x = 270 + sign * (25 + 24 * np.sin(t))
-    y = 645 + 17 * np.sin(t) * np.cos(t)
-    bow_points.extend(np.column_stack((x, y)))
-bow_points.extend(line_points(270, 645, 238, 735, 100, 1.5))
-bow_points.extend(line_points(270, 645, 305, 735, 100, 1.5))
-groups.append(make_group(bow_points, (190, 124, 48), "GOLD RIBBON", 8))
+for sign in [-1, 1]:
+
+    t = np.linspace(0, 2 * math.pi, 200)
+
+    x = 270 + sign * (
+        28 * np.cos(t)
+    )
+
+    y = 565 + 15 * np.sin(t) * (
+        0.8 + 0.2 * np.cos(t)
+    )
+
+    bow_points.extend(
+        np.column_stack((x, y))
+    )
+bow_points.extend(
+    disk_points(270, 565, 10, 140)
+)
+
+for sign in [-1, 1]:
+
+    t = np.linspace(0, 1, 150)
+    x = (
+        270
+        + sign * (8 + 38 * t)
+        + sign * 8 * np.sin(np.pi * t)
+    )
+    y = 572 + 90 * t
+    bow_points.extend(
+        np.column_stack((x, y))
+    )
+
+ribbon_group = make_group(
+    bow_points,
+    (218, 157, 65),
+    "GOLDRIBBON",
+    9
+)
+ribbon_group["start"] = (
+    ribbon_group["target"]
+    + np.random.normal(
+        0, 2,
+        ribbon_group["target"].shape
+    )
+)
+groups.append(ribbon_group)
 
 #animation
 def group_progress(frame_number, start_seconds, end_seconds):
@@ -222,7 +302,7 @@ def draw_butterfly(draw, x, y, flap):
     draw.arc((x, y - 18, x + 8, y - 5), 260, 360, fill=teal, width=1)
 
 def draw_background_words(draw, frame_number):
-    words = ["GOLDEN", "BLOOM", "GROW", "SUNSHINE", "FLOWER", "LOVE", "YOU", "A", "HOPE"]
+    words = ["GOLDEN", "BLOOM", "ARYA", "SUNSHINE", "FLOWER", "LOVE", "YOU"]
     for i, word in enumerate(words):
         x = (i * 103 + 35) % Width
         y = (i * 137 + frame_number * 0.55) % 620
@@ -274,8 +354,70 @@ try:
         draw = ImageDraw.Draw(frame)
 
         draw_background_words(draw, frame_number)
+        for index in [0, 1]:
+            group = groups[index]
+            timing = timings[index]
 
-        for group, timing in zip(groups, timings):
+            progress = group_progress(frame_number, timing[0], timing[1])
+            draw_particles(draw, group, progress, frame_number)
+
+        draw.polygon(
+            [
+                (125, 415),
+                (415, 415),
+                (365, 650),
+                (300, 730),
+                (240, 730),
+                (175, 650)
+            ],
+            fill=(116, 77, 48)
+        )
+        draw.polygon(
+            [
+                (125, 415),
+                (220, 465),
+                (235, 650),
+                (190, 635),
+                (150, 535)
+            ],
+            fill=(151, 103, 65)
+        )
+        draw.polygon(
+            [
+                (415, 415),
+                (320, 465),
+                (305, 650),
+                (350, 635),
+                (390, 535)
+            ],
+            fill=(139, 91, 55)
+        )
+        draw.polygon(
+            [
+                (165, 445),
+                (375, 445),
+                (330, 665),
+                (270, 715),
+                (210, 665)
+            ],
+            fill=(183, 132, 86)
+        )
+        draw.line(
+            [(165, 445), (210, 665), (270, 715)],
+            fill=(213, 168, 117),
+            width=2
+        )
+        draw.line(
+            [(375, 445), (330, 665), (270, 715)],
+            fill=(225, 180, 128),
+            width=2
+        )
+
+        render_order = [5, 2, 3, 4, 6, 7]
+        for index in render_order:
+            group = groups[index]
+            timing = timings[index]
+
             progress = group_progress(frame_number, timing[0], timing[1])
             draw_particles(draw, group, progress, frame_number)
 
