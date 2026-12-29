@@ -185,3 +185,64 @@ bow_points.extend(line_points(270, 645, 305, 735, 100, 1.5))
 groups.append(make_group(bow_points, (190, 124, 48), "GOLD RIBBON", 8))
 
 #animation
+def group_progress(frame_number, start_seconds, end_seconds):
+    seconds = frame_number / FPS
+    return smoothstep((seconds - start_seconds) / (end_seconds - start_seconds))
+
+def draw_particles(draw, group, progress, frame_number):
+    if group is None:
+        return
+
+    positions = group["start"] + progress * (group["target"] - group["start"])
+
+    seconds = frame_number / FPS
+    drift = math.sin(seconds * 1.5) * 1.0
+
+    for i, (x, y) in enumerate(positions):
+        if x < -10 or x > Width + 10 or y < -10 or y > Height + 10:
+            continue
+        char = group["chars"][i % len(group["chars"])]
+        draw.text(
+            (int(x), int(y + drift)),
+            char,
+            fill=group["color"],
+            font=group["font"],
+            anchor="mm"
+        )
+
+#butterfly
+def draw_butterfly(draw, x, y, flap):
+    wing = 12 + 4 * math.sin(flap)
+    teal = (54, 190, 184)
+
+    draw.ellipse((x - wing - 8, y - 8, x - 2, y + 8), fill=teal)
+    draw.ellipse((x + 2, y - 8, x + wing + 8, y + 8), fill=teal)
+    draw.line((x, y - 8, x, y + 10), fill=(225, 220, 180), width=2)
+    draw.arc((x - 8, y - 18, x, y - 5), 180, 280, fill=teal, width=1)
+    draw.arc((x, y - 18, x + 8, y - 5), 260, 360, fill=teal, width=1)
+
+def draw_background_words(draw, frame_number):
+    words = ["GOLDEN", "BLOOM", "GROW", "SUNSHINE", "FLOWER", "LOVE", "YOU", "A", "HOPE"]
+    for i, word in enumerate(words):
+        x = (i * 103 + 35) % Width
+        y = (i * 137 + frame_number * 0.55) % 620
+        draw.text((x, y), word, fill=(55, 43, 27), font=FONT_SMALL)
+
+def draw_scrolling_code(draw, frame_number):
+    lines = [
+        "import numpy as np",
+        "for petal in sunflower:",
+        "   bloom(golden_light)",
+        "leaf.grow(direction)",
+        "particles.form_bouquet()",
+        "while flowers : keep_growing()",
+        "render(frame, 30_fps)",
+        "return golden_bloom"
+    ]
+    draw.text((24, 660), "A LITTLE BIT OF CODE, A LOT OF BLOOM", fill=(160, 122, 69), font=FONT_MEDIUM)
+    offset = (frame_number * 1.4) % 190
+    for i, line in enumerate(lines):
+        y = 700 + i * 27 - offset
+        if 690 <= y <= 950:
+            draw.text((35 + (i % 3) * 9, y), line, fill=(74, 105, 76), font=FONT_MEDIUM)
+
