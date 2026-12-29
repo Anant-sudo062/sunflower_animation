@@ -127,3 +127,34 @@ for spec in leaf_specs:
 groups.append(make_group(leaf_all, (91, 184, 91), "LEAFGREEN", 7))
 
 #sunflower
+flower_centres = [
+    (125, 300, 54),
+    (205, 245, 59),
+    (285, 220, 62),
+    (370, 265, 58),
+    (430, 340, 49),
+    (205, 365, 48),
+    (330, 365, 50),
+]
+
+petals = []
+centres = []
+for cx, cy, radius in flower_centres:
+    petals.extend(flower_points(cx, cy, radius, 16, 30))
+    centres.extend(disk_points(cx, cy, radius * 0.39, 100))
+groups.append(make_group(petals, (225, 190, 43), "GOLDENBLOOM", 7))
+groups.append(make_group(centres, (105, 54, 29), "SUNFLOWER", 7))
+
+#filler flowers
+filler_points = []
+filler_centres = [(165, 180), (345, 165), (95, 390), (405, 420), (270, 145), (160, 430)]
+for fx, fy in filler_centres:
+    for petal in range(5):
+        a = 2 * math.pi * petal / 5
+        for _ in range(13):
+            r = np.random.uniform(5, 16)
+            spread = np.random.uniform(-2.5, 2.5)
+            filler_points.append((fx + r * math.cos(a) + spread, fy + r * math.sin(a) + spread))
+groups.append(make_group(filler_points, (238, 232, 215), "PETAL", 6))
+
+#wrapper
