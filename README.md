@@ -15,10 +15,10 @@ The animation is being developed using mathematical calculations, particle syste
 
 ## Technologies
 
-- **Python** – Main programming language.
-- **NumPy** – Mathematical calculations and particle positioning.
-- **Pillow (PIL)** – Image creation and drawing.
-- **FFmpeg** – Planned video rendering and MP4 export.
+- **Python**
+- **NumPy**
+- **Pillow (PIL)**
+- **FFmpeg**
 
 
 ## How to run this project :
@@ -58,20 +58,6 @@ python -m pip install numpy pillow
 ```bash
 python main.py
 ```
-
-## Development Progress
-
-- [x] Stage 1 – Creating the animation canvas.
-- [x] Stage 2 – Creating text particles.
-- [ ] Stage 3 – Implementing 3D perspective.
-- [ ] Stage 4 – Lighting and glow effects.
-- [ ] Stage 5 – Sunflower geometry.
-- [ ] Stage 6 – Bouquet arrangement.
-- [ ] Stage 7 – Wrapping paper.
-- [ ] Stage 8 – Ribbon and bow.
-- [ ] Stage 9 – Butterfly animation.
-- [ ] Stage 10 – Animation timeline.
-- [ ] Stage 11 – Final rendering and MP4 export.
 
 ## Learning Objective
 
